@@ -80,5 +80,5 @@ Es gibt keine automatischen Tests. Änderungen an `src/shared/` auf beiden Platt
 
 ## Lizenz
 
-Das Repository enthält bisher keine `LICENSE`-Datei. raylib steht unter der zlib-Lizenz, die Google-SDKs für
+Der Code steht unter der [MIT-Lizenz](../LICENSE). raylib steht unter der zlib-Lizenz, die Google-SDKs für
 Android haben eigene Bedingungen.

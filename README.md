@@ -124,3 +124,7 @@ LEADERBOARD button in the menu only appears once it is configured:
    ```
 
 The highscore is submitted after every run; scores from before sign-in are uploaded later.
+
+## License
+
+[MIT](LICENSE). raylib uses the zlib license; the Google SDKs in the Android app have their own terms.
