@@ -61,8 +61,8 @@ Beispiele:
 ### 3. Plattformspezifische Trennung
 
 - `src/platform/desktop/main.c`: Enthält nur die `main()`-Funktion, Fensterinitialisierung und Hauptloop
-- `src/platform/android/android_main.c`: Enthält nur `android_main()` und die Native-Loop
-- Gemeinsam: `src/shared/game.c` enthält die Spiel-Logik und die Hauptschleife (Platform-unabhängig)
+- `src/platform/android/android_main.c`: Enthält das `main()` für Android; `android_main()` und den Native-Glue bringt raylib mit
+- Gemeinsam: `src/shared/game.c` enthält die Spiel-Logik und das Zeichnen (plattformunabhängig)
 
 ### 4. Entfernung der `.c`-Includes
 
@@ -102,7 +102,8 @@ Die Datei `android/app/src/main/cpp/CMakeLists.txt` wurde aktualisiert:
 
 ## Bekannte Einschränkungen / Offene Punkte
 
-- Die alten V1-Dateien (`src/main.c`, `src/objects.c`, etc.) wurden beim Refactoring versehentlich nicht gelöscht und lagen bis zu diesem Commit tot neben der V2-Struktur herum (von keinem Build eingebunden). Sie wurden entfernt.
+- Die alten V1-Dateien (`src/main.c`, `src/objects.c`, etc.) wurden beim Refactoring versehentlich nicht gelöscht und lagen bis zum 18.10.2026 tot neben der V2-Struktur herum (von keinem Build eingebunden). Sie wurden entfernt.
+- `include/shared/game_logic.h`, `include/shared/platform.h` und `include/platform/*.h` stammen aus dem Umbau, werden aber nirgends eingebunden.
 
 ## Nächste Schritte (für Entwickler)
 

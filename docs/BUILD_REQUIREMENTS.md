@@ -41,32 +41,28 @@ brew install raylib
 
 | Requirement | Minimum Version | Notes |
 |-------------|-----------------|-------|
-| Android Studio | Arctic Fox (2020.3.1) or newer | Includes SDK, NDK, and CMake |
-| JDK | 17 (OpenJDK) | Must be installed and configured in Android Studio |
-| Android SDK | API 36 (Android 12.0) | Set via SDK Manager |
-| Android NDK | r29 or newer | Set via SDK Manager |
-| CMake | 3.22 or newer | Set via SDK Manager |
+| Android SDK command-line tools | latest | Android Studio works too, but is not required |
+| JDK | 17 | CI uses 21 |
+| Android SDK | API 36 (Android 16), Build-Tools 36.0.0 | Set via SDK Manager |
+| Android NDK | 29.0.14206865 (exactly) | Set in `android/app/build.gradle.kts` |
+| CMake | 3.31.6 (exactly) | Set in `android/app/build.gradle.kts` |
 | Internet Connection | - | Required for Gradle dependency downloads |
 
 ### SDK Manager Components
 
-In Android Studio, open SDK Manager and install:
+```bash
+sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" \
+    "ndk;29.0.14206865" "cmake;3.31.6"
+```
 
-- **SDK Platforms**: Android 12.0 (API 36)
-- **SDK Tools**:
-  - Android SDK Build-Tools (36.0.0)
-  - Android SDK Command-line Tools (latest)
-  - Android SDK Platform-Tools (latest)
-  - Android NDK (r29 or higher)
-  - CMake (3.22.0 or higher)
+Or install the same versions in Android Studio's SDK Manager.
 
 ### Environment Variables
 
 Ensure the following are set (Android Studio usually does this automatically):
 
 - `ANDROID_SDK_ROOT` (or `ANDROID_HOME`): Path to Android SDK
-- `ANDROID_NDK_HOME`: Path to Android NDK
-- `JAVA_HOME`: Path to JDK 17 installation
+- `JAVA_HOME`: Path to the JDK (17 or newer)
 
 ## Optional Features
 
@@ -76,7 +72,7 @@ To enable rewarded ads in release builds, you need:
 
 1. An [AdMob](https://admob.google.com/) account
 2. An app and rewarded ad unit created in AdMob
-3. Your app ID and ad unit ID added to `android/gradle.properties`:
+3. Your app ID and ad unit ID added to `~/.gradle/gradle.properties` (never commit them):
 
 ```properties
 jumperchicken.admobAppId=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
@@ -99,12 +95,12 @@ jumperchicken.leaderboardId=CgkIxxxxxxxxxxxxEAIQAQ
 
 ## Continuous Integration
 
-The project includes a GitHub Actions workflow (`.github/workflows/cmake-single-platform.yml`) that builds the desktop version on Ubuntu-latest using:
+The project includes a GitHub Actions workflow (`.github/workflows/cmake-single-platform.yml`) with two jobs that run on every push and pull request:
 
-- `sudo apt-get install -y cmake`
-- FetchContent for raylib
+- **build**: the Linux desktop version, uploaded as `JumperChicken-Linux.zip`
+- **android**: the debug APK
 
-Android builds are not currently automated in CI due to SDK/NDK size constraints, but can be added using the `android-actions/setup-android` action.
+A `v*` tag also attaches both files to a GitHub release.
 
 ## Troubleshooting
 
@@ -122,8 +118,8 @@ Android builds are not currently automated in CI due to SDK/NDK size constraints
 
 ### Android build fails with "Namespace not found" or "Unable to locate tools"
 
-- Verify that `ANDROID_SDK_ROOT` and `ANDROID_NDK_HOME` are set correctly
-- Ensure you have installed the correct SDK/NDK versions via Android Studio SDK Manager
+- Verify that `sdk.dir` in `android/local.properties` (or `ANDROID_HOME`) points to the SDK
+- Ensure you have installed the correct SDK/NDK versions (see above)
 - Invalidate caches and restart Android Studio (`File > Invalidate Caches > Invalidate and Restart`)
 
 ---

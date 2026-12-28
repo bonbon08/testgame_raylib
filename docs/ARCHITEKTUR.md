@@ -14,19 +14,20 @@ Das Spiel folgt einer geschichteten Architektur:
 
 | Modul | Dateien | Verantwortlichkeiten |
 |---|---|---|
-| **Eintrittspunkt** | `src/platform/desktop/main.c`, `src/platform/android/android_main.c` | Fensterinitialisierung, OpenGL/Kontext, Hauptloop |
-| **Spiel-Zustand** | `src/shared/game.c` | Spielschleife, Zustandsübergänge (Menü, Spiel, Tod, Shop) |
-| **Eingabe** | `src/shared/input.c` | Tastatur, Maus, Touch-Abilität, virtuelle Skalierung |
+| **Eintrittspunkt** | `src/platform/desktop/main.c`, `src/platform/android/android_main.c` | Fenster öffnen, Module starten und beenden, Hauptschleife |
+| **Spiel-Zustand** | `src/shared/game.c` | Ablauf pro Frame, Zustandsübergänge (Menü, Spiel, Tod, Shop), Zeichnen |
+| **Eingabe** | `src/shared/input.c` | Zeiger (Maus/Touch), Zurück-Taste, schnelles Fallen, virtuelle Skalierung |
 | **Objekte** | `src/shared/objects.c` | Huhn, Spikes, Münze, Schwierigkeitsberechnung |
 | **Menü** | `src/shared/menu.c` | Hauptmenü, Todesbildschirm, UI-Zeichnung |
-| **Shop** | `src/shared/shop.c` | Ingame-Shop, Charaktere, Hintergründe, Musik, Münzverwaltung |
+| **Shop** | `src/shared/shop.c` | Shop (Charaktere, Hintergründe, Musik, Nest, Hüte, Fähigkeiten), Ausrüstung, Laden und Speichern des Spielstands |
+| **Fähigkeiten** | `src/shared/abilities.c` | Schild, Magnet und Dash als einsammelbare Pickups; nur im Shop freigeschaltete erscheinen |
 | **Audio** | `src/shared/audio.c` | Chiptune-Synthese, Jump-Sound, Musikwiedergabe |
 | **Hintergrund** | `src/shared/background.c` | Themen (Day, Sunset, Night, Candy), Wolken, Berge, Sterne |
 | **Effekte** | `src/shared/effects.c` | Partikel, Popups, Bildschirmschüttelung |
-| **Services** | `src/shared/services.c` | Werbung (AdMob), Leaderboard (Play Games), I/O-Abstraktion |
+| **Services** | `src/shared/services.c` | Werbung (AdMob) und Leaderboard (Play Games) über JNI, auf dem Desktop leere Stellvertreter |
 | **Co-op** | `src/shared/coop.c` | Lokales Zwei-Spieler-Koop über Bluetooth (nur Android) |
 | **Twitch Plays** | `src/shared/twitchplays.c` | Chat-Abstimmung steuert das Huhn über eine reine TCP-Verbindung zu Twitch (beide Plattformen) |
-| **Dateisystem** | `src/shared/filerw.c` | Spielstand speichern/laden (key=value Format) |
+| **Dateisystem** | `src/shared/Filerw.c` | Spielstand speichern/laden (key=value Format) |
 | **Ressourcen** | `data/*` | Bilder (PNG), Sounds (WAV) |
 
 ## Plattformabstraktion
@@ -40,24 +41,27 @@ Das Spiel folgt einer geschichteten Architektur:
 - `services.h`: `InitAds()`, `ShowRewardedAd()`, `ConsumeAdReward()`, `ShowLeaderboard()`
 - `filerw.h`: `LoadSave()`, `WriteSave()`
 - `objects.h`: Zugriff auf Spielzustand (`GetChicken()`, `GetGamevars()`, etc.)
+- `abilities.h`: `ResetAbilities()`, `UpdateAbilities()`, `ApplyCoinMagnet()`, `DashSpeedBonus()`
+- `coop.h`: `CoopStartHost()`, `CoopStartJoin()`, `UpdateCoop()`, `PeerPosition()`
+- `twitchplays.h`: `TwitchPlaysConnect()`, `UpdateTwitchPlays()`, `TwitchJumpTriggered()`, `TwitchFastFallHeld()`
 - `effects.h`: `SpawnParticles()`, `SpawnPopup()`, `StartShake()`, `UpdateEffects()`, `UpdateShake()`, `DrawEffects()`
 
 ### Plattformspezifische Implementierungen
 Die C-Dateien in `src/shared/` enthalten `#if defined(PLATFORM_ANDROID)` Blöcke, die je nach Build-Konfiguration (`PLATFORM_ANDROID` definiert durch CMake) die richtige Implementierung wählen.
 
 #### Android
-- Nutzt `android_native_app_glue` für Input, Fenster und Lebenszyklus
-- Werbung und Leaderboard über JNI-Brücke zu `MainActivity.java`
+- raylib nutzt `android_native_app_glue` für Input, Fenster und Lebenszyklus und ruft danach das normale `main()` in `android_main.c` auf
+- Werbung und Leaderboard über JNI-Brücke zu `MainActivity.java`, Bluetooth-Koop über `CoopManager.java`
 - Interner Speicher für Dateizugriff (`chdir()` zum App-internen Speicher)
 
 #### Desktop
 - Normales Fenster über raylib `InitWindow()`
 - Virtueller Bildschirm für skalierbare Auflösung
-- Lokale Dateisystemzugriffe
+- Spielstand in `data/save.txt` relativ zum Startordner
 
 ## Datenfluss
 
-1. **Start**: `main()` bzw. `android_main()` initialisiert Fenster, Audio, Input
+1. **Start**: `main()` initialisiert Fenster, Audio, Input
 2. **Spielzustand**: Lädt Savegame, setzt Anfangszustand (Menü aktiv)
 3. **Hauptloop** (60 FPS):
    - Eingabe verarbeiten
@@ -68,9 +72,9 @@ Die C-Dateien in `src/shared/` enthalten `#if defined(PLATFORM_ANDROID)` Blöcke
 
 ## Abhängigkeiten
 
-- **raylib 4.5**: Fenster, OpenGL-Kontext, Input, Audio, Zeichnung, Zeitmanagement
-- **std**: `malloc`, `stdio` (nur für Logging)
-- **Android-only**: `android_native_app_glue`, `jni` (für Werbung/Leaderboard)
+- **raylib** (Desktop: Branch `master`, Android: fester Commit): Fenster, OpenGL-Kontext, Input, Audio, Zeichnung, Zeitmanagement
+- **Sockets** (Winsock unter Windows): Verbindung zum Twitch-Chat
+- **Android-only**: `android_native_app_glue`, `jni` (für Werbung, Leaderboard und Koop)
 
 ## Thread-Safety
 
@@ -84,6 +88,7 @@ Die gemeinsamen Module sind nicht threadsicher, da sie nur vom Hauptthread aufge
 
 - Neues Hintergrund-Thema: `themes[]` in `background.c` ergänzen, `NUM_THEMES` erhöhen
 - Neue Musik: `tracks[]` in `audio.c` ergänzen, `NUM_TRACKS` erhöhen
-- Neuer Charakter: `characters[]` in `shop.c` ergänieren, `NUM_CHARACTERS` erhöhen
+- Neuer Charakter: `characters[]` in `shop.c` ergänzen, `NUM_CHARACTERS` erhöhen
 - Neue Sprite/Grafik: Unter `data/` platzieren, Pfad in Quellcode anpassen
-- Neue Spielmechanik: In `game.c` oder neuen Modulen hinzufügen
+- Neue Fähigkeit: Konstante und `NUM_ABILITIES` in `abilities.h`, Verhalten in `abilities.c`, Eintrag in `abilityItems[]` in `shop.c`
+- Neue Spielmechanik: In `game.c` oder neuen Modulen hinzufügen. CMake nimmt neue `.c`-Dateien in `src/shared/` automatisch auf, danach neu konfigurieren
