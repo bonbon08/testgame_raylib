@@ -10,7 +10,7 @@ the spikes.
 - Leaderboard and optional rewarded ads (Android)
 
 The Linux build and a debug APK are on the [releases page](https://github.com/bonbon08/testgame_raylib/releases).
-Detailed documentation (German) is in [docs/](docs/README.md).
+Detailed documentation is in [docs/en/](docs/en/README.md) ([German version](docs/README.md)).
 
 ## Building
 
