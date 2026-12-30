@@ -12,6 +12,8 @@ the spikes.
 The Linux build and a debug APK are on the [releases page](https://github.com/bonbon08/testgame_raylib/releases).
 Detailed documentation is in [docs/en/](docs/en/README.md) ([German version](docs/README.md)).
 
+![Title screen](docs/img/screenshot.png)
+
 ## Building
 
 Requires CMake (3.11+), Git and a C compiler. raylib is downloaded automatically during configuration.
